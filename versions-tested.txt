@@ -1,0 +1,11 @@
+# Direct dependencies and table runtime tested on Windows with Python 3.12.
+streamlit==1.68.0
+pandas==3.1.2
+numpy==2.5.5
+altair==6.3.0
+joblib==1.6.0
+scikit-learn==1.6.1
+emoji==2.16.0
+google-genai==3.7.0
+pydeck==0.9.3
+pyarrow==26.0.1

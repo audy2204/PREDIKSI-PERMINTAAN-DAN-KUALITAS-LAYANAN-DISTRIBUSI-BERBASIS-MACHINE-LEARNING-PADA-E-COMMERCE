@@ -1,0 +1,9 @@
+streamlit
+pandas
+numpy
+altair
+joblib
+scikit-learn==1.6.1
+emoji
+google-genai
+pydeck

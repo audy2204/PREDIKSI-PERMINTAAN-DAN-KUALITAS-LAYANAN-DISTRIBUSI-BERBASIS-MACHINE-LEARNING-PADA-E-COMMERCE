@@ -1,0 +1,29 @@
+[server]
+enableStaticServing = true
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#2457A7"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F6F7"
+textColor = "#181C23"
+borderColor = "#D7DCE2"
+baseRadius = "0.32rem"
+buttonRadius = "0.32rem"
+showWidgetBorder = true
+font = "IBM Plex Sans, sans-serif"
+headingFont = "IBM Plex Sans, sans-serif"
+chartCategoricalColors = ["#2457A7", "#16796E", "#A76426", "#646E80", "#B34131", "#6C5A88"]
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/plex.woff2"
+weight = "100 700"
+style = "normal"
+
+[theme.sidebar]
+backgroundColor = "#F7F8F9"
+secondaryBackgroundColor = "#FFFFFF"
