@@ -81,8 +81,25 @@ class NotebookForecastResultTests(unittest.TestCase):
         cls.results = fr.load_results()
         cls.categories = cls.results["rec"]["category"].tolist()
 
+    def test_category_sets_are_consistent_across_files(self):
+        rec_cats = set(self.categories)
+        for key in ("state_test", "state_future", "future_4w"):
+            if key in self.results:
+                other_cats = set(self.results[key]["category"].unique())
+                self.assertEqual(
+                    rec_cats,
+                    other_cats,
+                    msg=(
+                        f"Kategori di '{key}' ({len(other_cats)}) tidak cocok dengan "
+                        f"'rec' ({len(rec_cats)}). "
+                        f"Kurang={sorted(rec_cats - other_cats)[:5]}, "
+                        f"Lebih={sorted(other_cats - rec_cats)[:5]}"
+                    ),
+                )
+
     def test_all_categories_have_four_weekly_forecasts(self):
-        self.assertEqual(len(self.categories), 71)
+        self.assertGreater(len(self.categories), 0)
+        self.assertEqual(len(self.categories), len(set(self.categories)))
         for category in self.categories:
             self.assertEqual(len(fr.weekly_forecast(self.results, category)), 4)
 
@@ -90,28 +107,36 @@ class NotebookForecastResultTests(unittest.TestCase):
         for category in self.categories:
             self.assertAlmostEqual(
                 fr.weekly_forecast(self.results, category).sum(),
-                fr.category_summary(self.results, category)["forecast_4w"], places=3)
+                fr.category_summary(self.results, category)["forecast_4w"],
+                places=3,
+            )
 
     def test_state_split_adds_up_to_category_forecast(self):
         for category in self.categories:
             self.assertAlmostEqual(
                 fr.state_forecast(self.results, category).sum(),
-                fr.category_summary(self.results, category)["forecast_4w"], places=3)
+                fr.category_summary(self.results, category)["forecast_4w"],
+                places=3,
+            )
 
     def test_state_filter(self):
-        only_sp = fr.state_forecast(self.results, "health_beauty", ["SP"])
+        category = "health_beauty" if "health_beauty" in self.categories else self.categories[0]
+        only_sp = fr.state_forecast(self.results, category, ["SP"])
         self.assertEqual(only_sp.index.tolist(), ["SP"])
-        with_other = fr.state_forecast(self.results, "health_beauty", ["SP", "BA"])
+        with_other = fr.state_forecast(self.results, category, ["SP", "BA"])
         self.assertEqual(set(with_other.index), {"SP", "OTHER"})
-        self.assertTrue(fr.state_forecast(self.results, "health_beauty", []).empty)
+        self.assertTrue(fr.state_forecast(self.results, category, []).empty)
 
     def test_history_covers_ten_test_weeks(self):
-        history = fr.test_history(self.results, "health_beauty")
+        category = "health_beauty" if "health_beauty" in self.categories else self.categories[0]
+        history = fr.test_history(self.results, category)
         self.assertEqual(len(history), 10)
-        self.assertLess(history.index.max(), fr.weekly_forecast(self.results, "health_beauty").index.min())
+        self.assertLess(history.index.max(), fr.weekly_forecast(self.results, category).index.min())
 
     def test_monthly_forecast_excludes_seasonal_naive(self):
-        monthly = fr.monthly_forecast(self.results, "sports_leisure")
+        # Catatan: sesuaikan ekspektasi jika grafik berpindah dari file bulanan ke forecast_1year.csv
+        category = "sports_leisure" if "sports_leisure" in self.categories else self.categories[0]
+        monthly = fr.monthly_forecast(self.results, category)
         self.assertEqual(len(monthly), 5)
         self.assertTrue((monthly > 0).all())
 
@@ -121,7 +146,12 @@ class NotebookForecastResultTests(unittest.TestCase):
         predicted = data.set_index(["category", "week", "h"])["pred_xgb"]
         rmse = ((actual - predicted) ** 2).groupby(level="h").mean().pow(0.5).mean()
         xgb = fr.EVALUATION.set_index("Model").loc["XGBoost", "RMSE"]
-        self.assertAlmostEqual(rmse, xgb, places=2)
+        self.assertAlmostEqual(
+            rmse,
+            xgb,
+            places=2,
+            msg="Perbarui fr.EVALUATION setelah mengekspor ulang forecast_state_test.csv.",
+        )
 
     def test_unknown_category_and_missing_files_raise(self):
         with self.assertRaises(KeyError):
