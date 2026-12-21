@@ -3,7 +3,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/) [![Status](https://img.shields.io/badge/Status-Research%20Project-blue)]()
 
-[*Run the app locally*](#run-locally) · [Explore the dashboard](https://website-data-olist-e-commerce-zjlawjvydydnnn29dnwzxo.streamlit.app/) · [View reports](https://docs.google.com/document/u/1/d/1xNJG7uJdogx1v7ahycppfXTDHjImyU_Y/edit) · [Run tests](#tests)
+[*Run the app locally*](#run-locally) · [Explore the dashboard](https://proyeksainsdata23.streamlit.app/) · [View reports](https://docs.google.com/document/u/1/d/1xNJG7uJdogx1v7ahycppfXTDHjImyU_Y/edit) · [Run tests](#tests)
 
 ## About This Project
 
